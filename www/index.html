@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtext, copiloto silencioso de conversas</title>
+<meta name="claude:search" content="Protótipo interativo do Subtext, um overlay escuro e minimalista (estilo Discord e Linear) que acompanha uma conversa em tempo real. Detecta contradições de horário, perguntas ignoradas e tom seco, e mantém um painel vivo de decisões, pendências e tarefas. Tem chat simulador e conversa de teste automática; toda a análise roda localmente no navegador.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b0f;--p1:#10121a;--p2:#161923;--ln:#1f2330;--tx:#e8eaf0;--mt:#8b91a4;--ac:#6d6af8;--rd:#ff6b81;--am:#ffb454;--vi:#a78bfa;--gn:#4ade80;--bl:#60a5fa;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{height:100%;display:flex;flex-direction:column;padding:14px;gap:12px;max-width:1280px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--ac),#3b38c9);display:grid;place-items:center;font-weight:600;font-size:14px}
+header h1{font-size:15px;margin:0;font-weight:600}
+header .tag{color:var(--mt);font-size:12px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.col{min-height:0;display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ch b{font-size:13px;color:var(--mt);font-weight:500}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:#343a4d;background:#1b1f2b}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri:hover{background:#5b58e6}
+button.on{border-color:var(--am);color:var(--am)}
+#log{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:10px}
+.m:last-child{animation:in .25s ease}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;color:#0a0b0f}
+.m .n{font-weight:600;font-size:13px}
+.m .t{color:var(--mt);font-size:11px;margin-left:6px}
+.m p{margin:1px 0 0;color:#cfd3de;overflow-wrap:anywhere}
+.sys{text-align:center;color:var(--mt);font-size:13px;margin:auto;max-width:30ch}
+.comp{border-top:1px solid var(--ln);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border-radius:999px;padding:3px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.chip i{width:8px;height:8px;border-radius:50%;display:block}
+.chip.sel{background:#1e2232;border-color:var(--ac)}
+.chips .clr{margin-left:auto;font-size:12px;padding:3px 10px;color:var(--mt)}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 12px}
+.hint{font-size:12px;color:var(--am);background:#2a2113;border:1px solid #4a3718;border-radius:8px;padding:6px 10px}
+.ov{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mt)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gn);animation:pulse 2s infinite}
+.pill.mute .dot{background:var(--am);animation:none}
+.al{border:1px solid;border-radius:12px;padding:10px 12px}
+.al.new{animation:in .3s ease}
+.al.c{background:#2a1219;border-color:#6b2433}
+.al.q{background:#2a2113;border-color:#6b4d1d}
+.al.t{background:#1f1a33;border-color:#4a3d86}
+.al .k{font-size:12px;font-weight:600}
+.al.c .k{color:var(--rd)}.al.q .k{color:var(--am)}.al.t .k{color:var(--vi)}
+.al h3{margin:2px 0;font-size:14px}
+.al p{margin:0;color:#c9ccd8;font-size:13px}
+.al small{display:block;margin-top:6px;color:var(--mt);font-size:12px}
+.al button{margin-top:8px;padding:3px 9px;font-size:12px}
+.blk{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.blk h2{margin:0 0 6px;font-size:13px;color:var(--mt);font-weight:500;display:flex;align-items:center;gap:8px}
+.blk h2 em{margin-left:auto;font-style:normal;background:var(--bg);border-radius:999px;padding:0 8px;font-size:12px}
+.blk h2 i{width:8px;height:8px;border-radius:2px}
+.it{padding:6px 8px;border-radius:8px;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.it+.it{margin-top:2px}
+.it.new{animation:flash 1.6s ease}
+.it b{font-weight:600}
+.it .by{color:var(--mt);font-size:12px}
+.emp{color:#6a7086;font-size:13px;padding:2px 8px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes flash{from{background:#2b2a5c}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4ade8088}70%,100%{box-shadow:0 0 0 7px #4ade8000}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.note{font-size:12px;color:var(--mt);background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 10px}
+#mic{display:grid;place-items:center;padding:0 10px}
+#mic.rec{border-color:var(--rd);color:var(--rd);animation:pulseR 1.4s infinite}
+#mic.off{opacity:.5}
+.ex{font-size:12px;padding:3px 10px}
+#exp{margin:0 12px 12px;width:calc(100% - 24px);height:130px;font:12px/1.4 ui-monospace,monospace;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.bar,.scrim,.cl{display:none}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 #ff6b8188}70%,100%{box-shadow:0 0 0 8px #ff6b8100}}
+@media(max-width:860px){
+.app{padding:10px;gap:8px}
+header .tag{display:none}
+.grid{display:flex;flex-direction:column;gap:0}
+.grid>.col:first-child{flex:1;min-height:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--p1);border:1px solid var(--ln);border-left:3px solid var(--gn);border-radius:12px;padding:8px 10px}
+.bar.c{border-left-color:var(--rd);background:#241218}.bar.q{border-left-color:var(--am);background:#241d12}.bar.t{border-left-color:var(--vi);background:#1c1830}
+.bar.new{animation:in .3s ease}
+.bt{flex:1;min-width:0;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar button{font-size:12px}
+.bar .pri{width:100%}
+.side{position:fixed;left:0;right:0;bottom:0;height:82%;z-index:30;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.side.open{transform:none;visibility:visible;transition:transform .25s ease,visibility 0s}
+.scrim{position:fixed;inset:0;background:#000a;z-index:20}
+.scrim.open{display:block}
+.cl{display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">S</div><h1>Subtext</h1><span class="tag">copiloto silencioso de conversas</span></header>
+<div class="bar" id="bar"><div class="bt" id="bt"></div><button id="bx" hidden>Dispensar</button><button class="pri" id="bo">Ver Painel (Decidido / Em Aberto / Tarefas)</button></div>
+<div class="grid">
+<section class="col">
+ <div class="ch"><b>Conversa ao vivo</b><div class="btns"><button class="pri" id="sim">Simular Conversa de Teste</button><button id="mute">Silenciar Alertas (5 min)</button></div></div>
+ <div id="log"></div>
+ <div class="comp">
+  <div id="hint" class="hint" hidden></div>
+  <div id="note" class="note" hidden></div>
+  <div class="chips" id="chips"></div>
+  <div class="row"><input id="inp" autocomplete="off" aria-label="Mensagem"><button id="mic" aria-label="Falar com o microfone" title="Falar com o microfone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="send">Enviar</button></div>
+ </div>
+</section>
+<section class="col side" id="side" aria-label="Painel do Subtext">
+ <div class="ch"><b>Subtext</b><div class="pill" id="st"><span class="dot"></span><span id="stx">Ouvindo</span></div><div class="btns"><button class="ex" id="exb">Exportar Resumo da Call</button><button class="ex cl" id="cl">Fechar</button></div></div>
+ <div class="ov" id="ov"></div>
+ <textarea id="exp" hidden readonly aria-label="Resumo para copiar"></textarea>
+</section>
+</div>
+<div class="scrim" id="scrim"></div>
+</div>
+<script>
+const P=["Pedro","Mariana","Lucas"],COL={Pedro:"#60a5fa",Mariana:"#f472b6",Lucas:"#4ade80"};
+const $=s=>document.querySelector(s),cap=t=>t.charAt(0).toUpperCase()+t.slice(1),col=w=>COL[w]||"#a78bfa";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const trunc=(x,n)=>x.length>n?x.slice(0,n-1)+"…":x;
+const fresh=()=>({n:0,msgs:[],tm:[],ask:[],dec:[],open:[],tasks:[],al:[],prop:null});
+let S=fresh(),who="Pedro",muteEnd=0,simT=null,simI=0;
+
+/* ---------- regras de análise (100% local) ---------- */
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const stem=t=>(norm(t).match(/[a-z]{4,}/g)||[]).filter(w=>!/^(para|como|mais|pela|pelo|isso|esse|essa|voce|voces|esta|alguem|entao|sobre|quando|onde|ainda|pode|foram|depois|antes)$/.test(w)).map(w=>w.slice(0,5));
+const fmt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+"h"+(M?String(M).padStart(2,"0"):"")};
+const WD={segunda:"segunda",terca:"terça",quarta:"quarta",quinta:"quinta",sexta:"sexta",sabado:"sábado",domingo:"domingo"};
+/* menções comparáveis: horários, datas (relativas, dia da semana, dd/mm, dia N) e valores em reais */
+function mentions(t){
+ const r=[],n=norm(t);
+ for(const m of t.matchAll(/\b(\d{1,2})(?:\s?h(?![a-zà-ú])\s?(\d{2})?|:(\d{2}))/gi)){const h=+m[1]+(+(m[2]||m[3]||0))/60;if(h<24)r.push({c:"h",k:h,lab:fmt(h)})}
+ for(const m of t.matchAll(/(?:^|\s)às\s+(\d{1,2})(?![\d:h])/gi))if(+m[1]<24)r.push({c:"h",k:+m[1],lab:fmt(+m[1])});
+ for(const m of n.matchAll(/\b(depois de amanha|amanha|hoje)\b/g))r.push({c:"d-rel",k:m[1],lab:m[1]==="hoje"?"hoje":m[1]==="amanha"?"amanhã":"depois de amanhã"});
+ for(const m of n.matchAll(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/g))r.push({c:"d-wd",k:m[1],lab:WD[m[1]]});
+ for(const m of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g))r.push({c:"d-dm",k:m[1]+"/"+m[2],lab:m[1]+"/"+m[2]});
+ for(const m of n.matchAll(/\bdia (\d{1,2})\b/g))r.push({c:"d-dia",k:m[1],lab:"dia "+m[1]});
+ for(const m of t.matchAll(/R\$\s?(\d[\d.]*(?:,\d+)?)(\s?mil\b)?|(\d[\d.]*(?:,\d+)?)\s?(reais|mil)\b/gi)){let v=parseFloat((m[1]||m[3]).replace(/\./g,"").replace(",","."));if(m[2]||/mil/i.test(m[4]||""))v*=1e3;if(v)r.push({c:"$",k:v,lab:"R$ "+v.toLocaleString("pt-BR")})}
+ return r;
+}
+const TOP=[["a reunião",/reuni|call|meet|videochamada|apresenta|daily|encontro/],["a entrega",/entreg|envi|mand|public|deploy|prazo|pront|subir|lanc/],["o almoço",/almoc|jantar|lanche|cafe/],["a consulta",/consult|medic|dentista|exame/],["a viagem",/\bvoo|viagem|embarque|chegada|partida|buscar|pegar/],["o pagamento",/pagament|pagar|valor|orcament|preco|custo|fatura|boleto/]];
+const topic=t=>{const n=norm(t),x=TOP.find(([,r])=>r.test(n));return x?x[0]:null};
+const related=(p,c)=>{const o=p.st.filter(x=>c.st.includes(x)).length;return(p.top&&p.top===c.top&&o>=1)||o>=2};
+const DN={h:"Horário","d-rel":"Data","d-wd":"Data","d-dm":"Data","d-dia":"Data","$":"Valor"};
+const INF={envio:"enviar",mando:"mandar",faço:"fazer",faco:"fazer",ligo:"ligar",reviso:"revisar",resolvo:"resolver",cuido:"cuidar",preparo:"preparar",agendo:"agendar",confirmo:"confirmar",subo:"subir",testo:"testar",escrevo:"escrever",pego:"pegar",assumo:"assumir",organizo:"organizar",compro:"comprar",levo:"levar",trago:"trazer",aviso:"avisar",pago:"pagar",chamo:"chamar",marco:"marcar",peço:"pedir",verifico:"verificar",monto:"montar",fecho:"fechar",cobro:"cobrar",atualizo:"atualizar",respondo:"responder"};
+const READY=/(?:^|\s)(só|so|somente|apenas)\s[^.!?]*?(entreg|pront|termin|finaliz|libero|consigo|fecho)/i,
+SEND=/(envi|mand|agend|marc|apresent|public|subir|deploy|reuni|cliente)/i,
+FIX=/(na verdade|mudei|mudou|muda pra|passa pra|passou pra|remarc|corrig|alter|adiei|adiar|antecip|melhor (às|as|dia|pra)|em vez|ao invés|ao inves|troca)/i,
+PROP=/\b(vamos|que tal|podemos|proponho|sugiro|bora)\b/i,
+AGREE=/^\W*(fechado|combinado|beleza|bora|perfeito|show|pode ser|sim|isso|concordo|topo|ok|tá bom|ta bom|blz)(?![a-zà-ú])/i,
+ANS=/^\W*(sim|não|nao|já|ja|claro|fechado|combinado|beleza|perfeito|show|pode ser|confirmei|ainda n[aã]o)(?![a-zà-ú])/i,
+PROM=/(pode deixar|deixa comigo|deixa que eu|fica comigo|por minha conta|eu cuido|eu assumo|eu pego|eu resolvo|eu faço|eu faco|eu mando|eu envio)/i,
+OPEN=/(a definir|depois (a gente )?(v[eê]|define|resolve)|ainda n[aã]o (sei|definimos|temos|decidimos)|n[aã]o sei (se|qual|quando|como)|pendente|tbd|em aberto)/i,
+DEC=/(ficou (assim|combinado|decidido)|fica combinado|decidimos|est[aá] decidido|aprovado|confirmado)/i,
+T1=/(?:^|\s)(?:eu\s+)?(?:vou|irei|me encarrego d[eo]s?|fico com)\s+(.+?)[.!?]*$/i,
+T2=new RegExp("(?:^|\\s)eu\\s+("+Object.keys(INF).join("|")+")(?![a-zà-ú])\\s*(.*)","i"),
+T3=new RegExp("^\\W*("+P.join("|")+")\\b[,:]?\\s*(?:você\\s+)?(?:pode|consegue|poderia|vai|fica com)\\s+(.+?)[?.!]*$","i"),
+T4=/(?:^|\s)(precisamos|alguém precisa|alguem precisa)\s+(.+?)[.!?]*$/i,
+T5=/(?:^|\s)(?:pode deixar|deixa comigo|deixa que eu|fica comigo|por minha conta)(?![a-zà-ú])[\s,:;-]*(?:que eu\s+)?(.*)$/i;
+const conj=r=>{const[f,...x]=r.split(" "),v=INF[f.toLowerCase()];return v?[v,...x].join(" "):r};
+/* tom seco: frases evasivas ou respostas curtas com ponto final ("Ok.", "Beleza.", "Tá.") */
+const DRYP=/(tanto faz|sei l[aá]|que seja|como quiser|se (você|vc) (acha|diz|quer)|whatever|faz o que quiser|do jeito que quiser|deixa pra l[aá]|esquece|nada não|qualquer um)/i;
+const DRYR=/^\W*(ok|k|tá|ta|blz|certo|hm+|aham|beleza|entendi|show|fine|sim|não|nao|nada|tá bom|ta bom|pode ser|então tá|tudo bem|legal|massa)\s*(\.+|…)\W*$/i;
+const dry=t=>DRYP.test(t)||DRYR.test(t.trim());
+const add=(arr,x)=>{const key=(x.o||"")+x.t.toLowerCase();if(arr.some(y=>(y.o||"")+y.t.toLowerCase()===key))return;x.id=x.id||Math.random().toString(36).slice(2);x.at=Date.now();arr.push(x)};
+function flag(s,key,k,title,detail,short,tip){if(s.al.some(a=>a.key===key))return;s.al.push({key,k,title,detail,short,tip,x:0,held:Date.now()<muteEnd,at:Date.now()})}
+function conflict(s,r,m){flag(s,"c"+r.k+"-"+m.k,"c","Os horários não batem",`${r.w} só consegue entregar às ${fmt(r.k)}, mas ${m.w} marcou o envio para ${fmt(m.k)}.`,`${fmt(m.k)} conflita com ${r.w} (${fmt(r.k)})`,"Alinhar um horário único antes de confirmar com quem depende disso.")}
+
+function proc(s,w,t,prev){
+ s.n++;let handled=false,m,k=null;
+ const words=stem(t),top=topic(t),isReady=READY.test(t),isSend=!isReady&&SEND.test(t),fix=FIX.test(t);
+ const q=s.ask.filter(a=>!a.done&&a.w!==w),last=q[q.length-1];
+ const ctx=prev&&prev.w!==w?`pedido de ${prev.w}: “${trunc(prev.t.replace(/[?.!]+$/,""),50)}”`:"";
+ /* perguntas anteriores: respondidas ou ignoradas por 3+ mensagens? */
+ q.forEach(a=>{
+  const hit=(a===last&&(ANS.test(t)||PROM.test(t)))||stem(a.t).filter(x=>words.includes(x)).length>=2;
+  if(hit){a.done=1;s.open=s.open.filter(o=>o.id!==a.id);if(!a.prop&&!PROM.test(t))add(s.dec,{t:trunc(cap(a.t.replace(/\?+$/,""))+" → "+t,100),w:a.w+" e "+w})}
+  else if(++a.skip>=3)flag(s,"i"+a.id,"q","Pergunta sem resposta",`A pergunta de ${a.w} (“${trunc(a.t,70)}”) já passou por ${a.skip} mensagens sem resposta.`,`pergunta de ${a.w} ainda sem resposta`,"Vale retomar antes de seguir adiante.");
+ });
+ /* horários, datas e valores: conflito com o que foi dito antes */
+ mentions(t).forEach(x=>{
+  const c={...x,w,n:s.n,st:words,top,ready:isReady,send:isSend};
+  if(fix)s.tm=s.tm.filter(p=>!(p.n!==s.n&&p.c===x.c&&related(p,c)));
+  const old=s.tm.filter(p=>p.n!==s.n&&p.c===x.c);
+  if(!fix)old.filter(p=>p.k!==x.k&&related(p,c)&&!(x.c==="h"&&p.ready!==isReady)).forEach(p=>flag(s,"v"+x.c+p.k+"-"+x.k+(top||""),"c",DN[x.c]+" divergente",
+   (p.w===w?`${w} citou antes ${p.lab} e agora ${x.lab}`:`${p.w} falou ${p.lab} e ${w} falou ${x.lab}`)+(top?" para "+top:"")+", sem avisar que mudou.",`${x.lab} diverge de ${p.lab} (${p.w})`,"Confirmar qual vale e registrar a mudança."));
+  if(x.c==="h"){if(isReady)old.filter(p=>p.send&&p.k<x.k).forEach(p=>conflict(s,c,p));else if(isSend)old.filter(p=>p.ready&&x.k<p.k).forEach(p=>conflict(s,p,c))}
+  s.tm.push(c);
+ });
+ /* tom seco */
+ if(dry(t))flag(s,"t"+s.n,"t","Tom seco, risco de mal-entendido",`A resposta de ${w}${prev&&prev.w!==w?" a "+prev.w:""} (“${trunc(t,40)}”) pode soar como desinteresse ou concordância forçada.${s.al.some(a=>a.k==="c"&&!a.x)?" Veio logo após uma contradição ainda em aberto.":""}`,"tom seco pode gerar mal-entendido","Vale perguntar: “Ficou claro pra você?”");
+ /* decisões */
+ if(s.prop&&s.prop.w!==w&&AGREE.test(t)&&!dry(t)){add(s.dec,{t:s.prop.t,w:s.prop.w+" e "+w});s.prop=null;handled=true}
+ if(PROP.test(t))s.prop={w,t:cap(t.replace(/^\W*(pessoal,?\s*)?(vamos|que tal|bora|podemos|proponho|sugiro)\s+/i,"").replace(/[?.!]+$/,""))};
+ if(!handled&&DEC.test(t)&&t.length>18)add(s.dec,{t:cap(t.replace(/[.!]+$/,"")),w});
+ /* tarefas e promessas */
+ if(m=t.match(T3))k={o:P.find(p=>p.toLowerCase()===m[1].toLowerCase()),a:m[2]};
+ else if(m=t.match(T1))k={o:w,a:m[1].split(/,|;| porque | pois | mas | já que /i)[0]};
+ else if(m=t.match(T5)){const r=conj(m[1].replace(/[.!?]+$/,"").trim());k={o:w,a:r||"Atender o "+(ctx||"combinado")}}
+ else if(m=t.match(T2)){const r=m[2].replace(/[.!?]+$/,"").trim(),g=/^(d?isso|d?isto)?$/i.test(r);k={o:w,a:INF[m[1].toLowerCase()]+" "+(g?"isso":r)+(g&&ctx?" ("+ctx+")":"")}}
+ else if(m=t.match(T4))k={o:null,a:m[2]};
+ if(k)add(s.tasks,{o:k.o,t:cap(k.a.trim()),w});
+ /* em aberto */
+ if(OPEN.test(t)&&!t.includes("?"))add(s.open,{w,t:cap(t.replace(/[.!]+$/,"")),k:"pendente"});
+ if(t.includes("?")&&!k){const a={id:Math.random().toString(36).slice(2),w,t,skip:0,prop:PROP.test(t)};s.ask.push(a);s.open.push({id:a.id,w,t:cap(t),k:"pergunta",at:Date.now()})}
+}
+const last=()=>S.msgs[S.msgs.length-1];
+function preview(w,t){const c=JSON.parse(JSON.stringify(S));proc(c,w,t,last());return c.al.filter(a=>!S.al.some(b=>b.key===a.key))}
+
+/* ---------- interface ---------- */
+const hm=d=>new Date(d).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+function renderLog(){
+ const L=$("#log");
+ L.innerHTML=S.msgs.length?S.msgs.map(m=>`<div class="m"><div class="av" style="background:${col(m.w)}">${m.w[0]}</div><div><span class="n" style="color:${col(m.w)}">${esc(m.w)}</span><span class="t">${hm(m.at)}</span><p>${esc(m.t)}</p></div></div>`).join(""):`<div class="sys">Escolha quem fala e escreva, use o microfone ou rode a conversa de teste.</div>`;
+ L.scrollTop=L.scrollHeight;
+}
+const KIND={c:"Ponto cego: contradição",q:"Ponto cego: pergunta",t:"Ponto cego: tom"};
+function renderBar(vis){
+ const b=$("#bar"),a=vis[0],n=(x,s,p)=>x+" "+(x===1?s:p);
+ b.className="bar"+(a?" "+a.k+(Date.now()-a.at<1600?" new":""):"");
+ $("#bt").innerHTML=a?`<b>${a.title}.</b> ${esc(a.detail)}`:muteEnd>Date.now()?"Alertas silenciados. O painel segue atualizando.":`Tudo em ordem: ${n(S.dec.length,"decidido
