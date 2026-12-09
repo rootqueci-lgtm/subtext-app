@@ -1,1 +1,5 @@
-
+{
+  "appId": "com.subtext.app",
+  "appName": "Subtext",
+  "webDir": "www"
+}
