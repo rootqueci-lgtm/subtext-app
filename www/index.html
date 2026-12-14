@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Subtext, copiloto silencioso de conversas</title>
-<meta name="claude:search" content="Protótipo interativo do Subtext, um overlay escuro e minimalista (estilo Discord e Linear) que acompanha uma conversa em tempo real. Detecta contradições de horário, perguntas ignoradas e tom seco, e mantém um painel vivo de decisões, pendências e tarefas. Tem chat simulador e conversa de teste automática; toda a análise roda localmente no navegador.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0b0f">
 <style>
-:root{--bg:#0a0b0f;--p1:#10121a;--p2:#161923;--ln:#1f2330;--tx:#e8eaf0;--mt:#8b91a4;--ac:#6d6af8;--rd:#ff6b81;--am:#ffb454;--vi:#a78bfa;--gn:#4ade80;--bl:#60a5fa;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+:root{--bg:#0a0b0f;--p1:#10121a;--p2:#161923;--ln:#1f2330;--tx:#e8eaf0;--mt:#8b91a4;--ac:#6d6af8;--rd:#ff6b81;--am:#ffb454;--vi:#a78bfa;--gn:#4ade80;--bl:#60a5fa;--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));color-scheme:dark;box-sizing:border-box;padding-bottom:var(--sab);background:var(--bg)}
 *,*::before,*::after{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+html{height:100%;scroll-padding-top:var(--sat);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea,.m p,.al p,.it,.bt{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.beta{font-size:11px;color:var(--mt);border:1px solid var(--ln);border-radius:999px;padding:0 7px}
 .app{height:100%;display:flex;flex-direction:column;padding:14px;gap:12px;max-width:1280px;margin:0 auto}
-header{display:flex;align-items:center;gap:10px}
+header{display:flex;align-items:center;gap:10px;padding-top:var(--sat)}
 .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--ac),#3b38c9);display:grid;place-items:center;font-weight:600;font-size:14px}
 header h1{font-size:15px;margin:0;font-weight:600}
 header .tag{color:var(--mt);font-size:12px}
@@ -92,7 +94,7 @@ header .tag{display:none}
 .bt{flex:1;min-width:0;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bar button{font-size:12px}
 .bar .pri{width:100%}
-.side{position:fixed;left:0;right:0;bottom:0;height:82%;z-index:30;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.side{position:fixed;left:0;right:0;bottom:0;height:82%;z-index:30;border-radius:16px 16px 0 0;padding-bottom:var(--sab);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
 .side.open{transform:none;visibility:visible;transition:transform .25s ease,visibility 0s}
 .scrim{position:fixed;inset:0;background:#000a;z-index:20}
 .scrim.open{display:block}
@@ -102,7 +104,7 @@ header .tag{display:none}
 </head>
 <body>
 <div class="app">
-<header><div class="logo">S</div><h1>Subtext</h1><span class="tag">copiloto silencioso de conversas</span></header>
+<header><div class="logo">S</div><h1>Subtext</h1><span class="beta">Beta</span><span class="tag">copiloto silencioso de conversas</span></header>
 <div class="bar" id="bar"><div class="bt" id="bt"></div><button id="bx" hidden>Dispensar</button><button class="pri" id="bo">Ver Painel (Decidido / Em Aberto / Tarefas)</button></div>
 <div class="grid">
 <section class="col">
@@ -130,6 +132,9 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const trunc=(x,n)=>x.length>n?x.slice(0,n-1)+"…":x;
 const fresh=()=>({n:0,msgs:[],tm:[],ask:[],dec:[],open:[],tasks:[],al:[],prop:null});
 let S=fresh(),who="Pedro",muteEnd=0,simT=null,simI=0;
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PKG=NATIVE||!!(window.__TAURI_INTERNALS__||window.__TAURI__);
+if(PKG)addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ---------- regras de análise (100% local) ---------- */
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -228,4 +233,148 @@ const KIND={c:"Ponto cego: contradição",q:"Ponto cego: pergunta",t:"Ponto cego
 function renderBar(vis){
  const b=$("#bar"),a=vis[0],n=(x,s,p)=>x+" "+(x===1?s:p);
  b.className="bar"+(a?" "+a.k+(Date.now()-a.at<1600?" new":""):"");
- $("#bt").innerHTML=a?`<b>${a.title}.</b> ${esc(a.detail)}`:muteEnd>Date.now()?"Alertas silenciados. O painel segue atualizando.":`Tudo em ordem: ${n(S.dec.length,"decidido
+ $("#bt").innerHTML=a?`<b>${a.title}.</b> ${esc(a.detail)}`:muteEnd>Date.now()?"Alertas silenciados. O painel segue atualizando.":`Tudo em ordem: ${n(S.dec.length,"decidido","decididos")}, ${S.open.length} em aberto, ${n(S.tasks.length,"tarefa","tarefas")}.`;
+ $("#bx").hidden=!a;$("#bx").dataset.x=a?a.key:"";
+}
+function renderPanel(){
+ const now=Date.now(),nw=x=>now-x.at<1600?" new":"";
+ const vis=S.al.filter(a=>!a.x&&!a.held).reverse();
+ const blk=(title,c,arr,fn,empty)=>`<div class="blk"><h2><i style="background:${c}"></i>${title}<em>${arr.length}</em></h2>${arr.length?arr.map(fn).join(""):`<div class="emp">${empty}</div>`}</div>`;
+ $("#ov").innerHTML=
+  vis.map(a=>`<div class="al ${a.k}${nw(a)}"><span class="k">${KIND[a.k]}</span><h3>${a.title}</h3><p>${esc(a.detail)}</p><small>Sugestão: ${a.tip}</small><button data-x="${a.key}">Dispensar</button></div>`).join("")+
+  blk("Decidido",col("Lucas"),S.dec,x=>`<div class="it${nw(x)}"><span>${esc(x.t)}</span><span class="by">${esc(x.w)}</span></div>`,"Nenhum combinado fechado ainda.")+
+  blk("Em aberto","#ffb454",S.open,x=>`<div class="it${nw(x)}"><b style="color:${col(x.w)}">${esc(x.w)}</b><span>${esc(x.t)}</span><span class="by">${x.k}</span></div>`,"Nenhuma dúvida pendente.")+
+  blk("Tarefas","#60a5fa",S.tasks,x=>`<div class="it${nw(x)}"><b style="color:${x.o?col(x.o):"#ffb454"}">${x.o?esc(x.o):"Sem responsável"}</b><span>${esc(x.t)}</span></div>`,"Ninguém assumiu nada ainda.");
+ renderBar(vis);
+}
+function renderChips(){
+ $("#chips").innerHTML=P.map(w=>`<button class="chip${w===who?" sel":""}" data-w="${w}"><i style="background:${col(w)}"></i>${w}</button>`).join("")+`<button class="clr" id="clr">Limpar</button>`;
+ $("#inp").placeholder="Escrever como "+who+"…";
+}
+function post(w,t){const prev=last();S.msgs.push({w,t,at:Date.now()});proc(S,w,t,prev);renderLog();renderPanel()}
+function hint(){const t=$("#inp").value.trim(),h=$("#hint"),a=t?preview(who,t):[];h.hidden=!a.length;if(a.length)h.textContent="Subtext, antes de enviar: "+a.map(x=>x.short).join(" e ")}
+function send(){const t=$("#inp").value.trim();if(!t)return;$("#inp").value="";hint();post(who,t)}
+function reset(){S=fresh();renderLog();renderPanel();hint()}
+function dismiss(k){const a=S.al.find(a=>a.key===k);if(a){a.x=1;renderPanel()}}
+
+$("#send").onclick=send;
+$("#inp").oninput=hint;
+$("#inp").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="clr"){stopSim();reset();return}who=b.dataset.w;renderChips();hint()};
+$("#ov").onclick=e=>{if(e.target.dataset.x)dismiss(e.target.dataset.x)};
+$("#bx").onclick=e=>dismiss(e.currentTarget.dataset.x);
+
+/* gaveta do painel (celular) */
+function sheet(o){$("#side").classList.toggle("open",o);$("#scrim").classList.toggle("open",o);document.body.style.overflow=o?"hidden":""}
+$("#bo").onclick=()=>sheet(true);
+$("#cl").onclick=$("#scrim").onclick=()=>sheet(false);
+addEventListener("keydown",e=>{if(e.key==="Escape")sheet(false)});
+addEventListener("resize",()=>{if(innerWidth>860)sheet(false)});
+
+/* microfone: plugin nativo no Android; Web Speech API (pt-BR) no navegador e no Windows */
+const NS=NATIVE?window.Capacitor.Plugins?.SpeechRecognition:null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,QW=/^(quem|qual|quais|quando|onde|quanto|quantos|quantas|por que|porque|alguém|alguem|será que|dá pra|da pra|tem como|você consegue|vocês conseguem)(?![a-zà-ú])/i;
+let rec=null,want=false,err=false,cur="",tries=0;
+function note(t){const n=$("#note");n.textContent=t||"";n.hidden=!t}
+function micOn(o){$("#mic").classList.toggle("rec",!!o);$("#mic").setAttribute("aria-pressed",!!o)}
+function say(t){t=cap(String(t).trim());if(!t)return;if(QW.test(t)&&!/[?.!]$/.test(t))t+="?";post(who,t)}
+
+/* Android (Capacitor): reconhecedor nativo, reiniciado a cada pausa para ouvir de forma contínua */
+async function startNative(){
+ try{await NS.start({language:"pt-BR",partialResults:true,popup:false,muteRecognizerBeep:true});micOn(1);note("Ouvindo… fale como "+who+".")}
+ catch(e){tries++;if(want&&tries<3)setTimeout(startNative,500);else{want=false;micOn(0);note("Não foi possível iniciar o microfone.")}}
+}
+async function micNative(){
+ if(want){want=false;try{await NS.stop()}catch(e){}return}
+ try{
+  if(!(await NS.available()).available){note("O reconhecimento de voz do Android não está disponível neste aparelho.");return}
+  let p=await NS.checkPermissions();
+  if(p.speechRecognition!=="granted")p=await NS.requestPermissions();
+  if(p.speechRecognition!=="granted"){note("Sem permissão para o microfone. Libere em Configurações, Apps, Subtext, Permissões.");return}
+  await NS.removeAllListeners();
+  await NS.addListener("partialResults",e=>{const t=(e.matches&&e.matches[0])||e.accumulatedText||"";if(t){cur=t;tries=0;$("#inp").value=t;hint()}});
+  await NS.addListener("error",e=>{if(!/(^|\D)[67]$|no.?match|timeout/i.test(e.code||""))tries++});
+  await NS.addListener("listeningState",e=>{
+   if((e.state||e.status)!=="stopped")return;
+   const t=cur;cur="";$("#inp").value="";hint();if(t)say(t);
+   if(want&&tries<3)setTimeout(startNative,350);
+   else{const bad=want;want=false;micOn(0);note(bad?"O reconhecimento de voz falhou várias vezes. Verifique o microfone e tente de novo.":"")}
+  });
+  want=true;tries=0;cur="";startNative();
+ }catch(e){want=false;micOn(0);note("Não foi possível iniciar o microfone.")}
+}
+
+/* navegador e Windows (WebView2): Web Speech API */
+function micWeb(){
+ if(!SR){note(PKG?"Voz indisponível neste app. No Windows, use o ditado do sistema (Win+H).":"Este navegador não tem reconhecimento de voz. Use Chrome, Edge ou Safari recentes, ou digite.");return}
+ if(want){want=false;rec.stop();return}
+ rec=new SR();rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;err=false;
+ rec.onstart=()=>{micOn(1);note("Ouvindo… fale como "+who+". Troque o participante quando mudar de voz.")};
+ rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)say(r[0].transcript);else it+=r[0].transcript}$("#inp").value=it;hint()};
+ rec.onerror=e=>{const f=e.error;
+  if(f==="not-allowed"||f==="service-not-allowed"){err=true;want=false;note(PKG?"Sem permissão para o microfone. Libere o acesso nas configurações do sistema ou use o ditado do Windows (Win+H).":"Sem permissão para usar o microfone. Libere o acesso no navegador e tente de novo.")}
+  else if(f==="audio-capture"){err=true;want=false;note("Nenhum microfone encontrado.")}
+  else if(f==="network"){err=true;want=false;note(PKG?"O serviço de voz não respondeu. No Windows, use o ditado do sistema (Win+H).":"O reconhecimento de voz precisa de internet.")}};
+ rec.onend=()=>{if(want){try{rec.start();return}catch(e){}}want=false;micOn(0);$("#inp").value="";hint();if(!err)note("")};
+ want=true;rec.start();
+}
+$("#mic").onclick=()=>NS?micNative():micWeb();
+if(!SR&&!NS)$("#mic").classList.add("off");
+
+/* exportar resumo para WhatsApp */
+function summary(){
+ const L=["*Resumo da call (Subtext)*",new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})],ps=[...new Set(S.msgs.map(m=>m.w))];
+ if(ps.length)L.push("Participantes: "+ps.join(", "));
+ const sec=(h,a,f,e)=>L.push("","*"+h+"*",...(a.length?a.map(f):["- "+e]));
+ sec("Decidido",S.dec,x=>"- "+x.t,"Nada fechado ainda");
+ sec("Em aberto",S.open,x=>"- "+x.w+": "+x.t,"Nenhuma dúvida pendente");
+ sec("Tarefas",S.tasks,x=>"- "+(x.o||"Sem responsável")+": "+x.t,"Nenhuma tarefa");
+ sec("Alertas",S.al.filter(a=>!a.x),a=>"- "+a.title+": "+a.detail,"Nenhum alerta ativo");
+ return L.join("\n");
+}
+async function exportSum(){
+ const b=$("#exb"),old="Exportar Resumo da Call",lab=t=>{b.textContent=t;setTimeout(()=>b.textContent=old,2500)};
+ if(!S.msgs.length){lab("Nada para resumir ainda");return}
+ const txt=summary();let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}
+ const x=$("#exp");x.hidden=ok;x.value=ok?"":txt;if(!ok)x.select();
+ lab(ok?"Resumo copiado":"Copie o texto abaixo");
+}
+$("#exb").onclick=exportSum;
+
+/* silenciar */
+function unmute(){muteEnd=0;S.al.forEach(a=>a.held=false);renderPanel()}
+function tick(){
+ if(muteEnd&&muteEnd-Date.now()<=0)unmute();
+ const left=muteEnd-Date.now(),b=$("#mute"),p=$("#st");
+ if(left>0){const n=S.al.filter(a=>a.held&&!a.x).length,s=Math.ceil(left/1000);
+  b.classList.add("on");b.textContent=`Silenciado ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}, reativar`;p.classList.add("mute");
+  $("#stx").textContent="Silenciado"+(n?`, ${n} ${n>1?"alertas retidos":"alerta retido"}`:"")}
+ else{b.classList.remove("on");b.textContent="Silenciar Alertas (5 min)";p.classList.remove("mute");$("#stx").textContent="Ouvindo"}
+}
+$("#mute").onclick=()=>{if(muteEnd>Date.now())unmute();else muteEnd=Date.now()+3e5;tick();renderPanel()};
+setInterval(tick,500);
+
+/* conversa de teste: uma mensagem a cada 2 s */
+const SCRIPT=[
+["Lucas","Pessoal, preciso alinhar a entrega do relatório pro cliente de amanhã."],
+["Pedro","Eu só consigo entregar a versão final às 18h, preciso fechar os gráficos antes."],
+["Mariana","Vamos usar o template azul novo no relatório?"],
+["Lucas","Fechado, pode ser o azul."],
+["Lucas","Alguém confirmou o orçamento com o cliente?"],
+["Mariana","Vou agendar o envio pro cliente às 16h, ele quer ver antes do almoço de sexta."],
+["Pedro","Ok."],
+["Lucas","Eu reviso os gráficos do Pedro até as 15h."],
+["Pedro","Depois a gente vê o prazo de revisão, ainda não sei."],
+["Mariana","Pedro, pode me mandar o rascunho até hoje?"]];
+function stopSim(){clearInterval(simT);simT=null;$("#sim").textContent="Simular Conversa de Teste"}
+$("#sim").onclick=()=>{
+ if(simT){stopSim();return}
+ reset();simI=0;$("#sim").textContent="Parar simulação";
+ const step=()=>{const[w,t]=SCRIPT[simI++];post(w,t);if(simI>=SCRIPT.length)stopSim()};
+ step();simT=setInterval(step,2000);
+};
+renderChips();renderLog();renderPanel();tick();
+</script>
+</body>
+</html>
