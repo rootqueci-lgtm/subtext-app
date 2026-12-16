@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtext</title>
+<meta name="theme-color" content="#0a0b0f">
+<script>
+(function(){var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("subtext.prefs"))||{}}catch(e){}
+var t=p.theme||"dark",l=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;
+d.dataset.theme=t==="system"?(l?"light":"dark"):t;d.style.setProperty("--fs",{s:.875,m:1,l:1.125,x:1.25}[p.size]||1);d.lang=p.lang||"pt-BR"})();
+</script>
+<style>
+:root{--bg:#0a0b0f;--p1:#10121a;--p2:#161923;--ln:#1f2330;--tx:#e8eaf0;--tx2:#cfd3de;--mt:#8b91a4;--emp:#6a7086;--ac:#6d6af8;--rd:#ff6b81;--am:#ffb454;--vi:#a78bfa;--gn:#4ade80;--bl:#60a5fa;--hov:#1b1f2b;--hob:#343a4d;--sel:#1e2232;--fl:#2b2a5c;--scrim:#000a;--av:#0a0b0f;--cb:#2a1219;--cd:#6b2433;--qb:#2a2113;--qd:#6b4d1d;--tb:#1f1a33;--td:#4a3d86;--hb:#2a2113;--hd:#4a3718;--s1:#60a5fa;--s2:#f472b6;--s3:#4ade80;--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));color-scheme:dark;box-sizing:border-box;padding-bottom:var(--sab);background:var(--bg)}
+:root[data-theme="light"]{--bg:#f4f5fa;--p1:#fff;--p2:#eef0f7;--ln:#d9deea;--tx:#171923;--tx2:#2c3142;--mt:#5a6176;--emp:#656c80;--ac:#5552e0;--rd:#c4263f;--am:#9a5a00;--vi:#6a4bd6;--gn:#15803d;--bl:#1d63c9;--hov:#e4e8f3;--hob:#b9c0d4;--sel:#e4e3ff;--fl:#dcdbfb;--scrim:#0f121e88;--av:#fff;--cb:#fdecef;--cd:#f2b5c0;--qb:#fff3da;--qd:#efcd88;--tb:#efe9ff;--td:#c9bcf3;--hb:#fff3da;--hd:#efcd88;--s1:#1d63c9;--s2:#be185d;--s3:#15803d;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:var(--sat);overscroll-behavior:none;-webkit-text-size-adjust:100%;font-size:calc(100% * var(--fs,1))}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:0.875rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea,.m p,.al p,.it,.bt{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.beta{font-size:0.6875rem;color:var(--mt);border:1px solid var(--ln);border-radius:999px;padding:0 7px}
+.app{height:100%;display:flex;flex-direction:column;padding:14px;gap:12px;max-width:1280px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding-top:var(--sat)}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--ac),#3b38c9);display:grid;place-items:center;font-weight:600;font-size:0.875rem;color:#fff}
+header h1{font-size:0.9375rem;margin:0;font-weight:600}
+header .tag{color:var(--mt);font-size:0.75rem}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.col{min-height:0;display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ch b{font-size:0.8125rem;color:var(--mt);font-weight:500}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:var(--tx);background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--hob);background:var(--hov)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri:hover{background:#5b58e6}
+button.on{border-color:var(--am);color:var(--am)}
+#log{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:10px}
+.m:last-child{animation:in .25s ease}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:0.75rem;color:var(--av)}
+.m .n{font-weight:600;font-size:0.8125rem}
+.m .t{color:var(--mt);font-size:0.6875rem;margin-left:6px}
+.m p{margin:1px 0 0;color:var(--tx2);overflow-wrap:anywhere}
+.sys{text-align:center;color:var(--mt);font-size:0.8125rem;margin:auto;max-width:30ch}
+.comp{border-top:1px solid var(--ln);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border-radius:999px;padding:3px 10px;font-size:0.75rem;display:flex;gap:6px;align-items:center}
+.chip i{width:8px;height:8px;border-radius:50%;display:block}
+.chip.sel{background:var(--sel);border-color:var(--ac)}
+.chips .clr{margin-left:auto;font-size:0.75rem;padding:3px 10px;color:var(--mt)}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:1rem;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 12px}
+.hint{font-size:0.75rem;color:var(--am);background:var(--hb);border:1px solid var(--hd);border-radius:8px;padding:6px 10px}
+.ov{overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.pill{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--mt)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gn);animation:pulse 2s infinite}
+.pill.mute .dot{background:var(--am);animation:none}
+.al{border:1px solid;border-radius:12px;padding:10px 12px}
+.al.new{animation:in .3s ease}
+.al.c{background:var(--cb);border-color:var(--cd)}
+.al.q{background:var(--qb);border-color:var(--qd)}
+.al.t{background:var(--tb);border-color:var(--td)}
+.al .k{font-size:0.75rem;font-weight:600}
+.al.c .k{color:var(--rd)}.al.q .k{color:var(--am)}.al.t .k{color:var(--vi)}
+.al h3{margin:2px 0;font-size:0.875rem}
+.al p{margin:0;color:var(--tx2);font-size:0.8125rem}
+.al small{display:block;margin-top:6px;color:var(--mt);font-size:0.75rem}
+.al button{margin-top:8px;padding:3px 9px;font-size:0.75rem}
+.blk{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.blk h2{margin:0 0 6px;font-size:0.8125rem;color:var(--mt);font-weight:500;display:flex;align-items:center;gap:8px}
+.blk h2 em{margin-left:auto;font-style:normal;background:var(--bg);border-radius:999px;padding:0 8px;font-size:0.75rem}
+.blk h2 i{width:8px;height:8px;border-radius:2px}
+.it{padding:6px 8px;border-radius:8px;font-size:0.8125rem;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.it+.it{margin-top:2px}
+.it.new{animation:flash 1.6s ease}
+.it b{font-weight:600}
+.it .by{color:var(--mt);font-size:0.75rem}
+.emp{color:var(--emp);font-size:0.8125rem;padding:2px 8px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes flash{from{background:var(--fl)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4ade8088}70%,100%{box-shadow:0 0 0 7px #4ade8000}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.note{font-size:0.75rem;color:var(--mt);background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 10px}
+#mic{display:grid;place-items:center;padding:0 10px}
+#mic.rec{border-color:var(--rd);color:var(--rd);animation:pulseR 1.4s infinite}
+#mic.off{opacity:.5}
+.ex{font-size:0.75rem;padding:3px 10px}
+#exp{margin:0 12px 12px;width:calc(100% - 24px);height:130px;font:0.75rem/1.4 ui-monospace,monospace;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px}
+.bar,.scrim,.cl{display:none}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 #ff6b8188}70%,100%{box-shadow:0 0 0 8px #ff6b8100}}
+@media(max-width:860px){
+.app{padding:10px;gap:8px}
+header .tag{display:none}
+.grid{display:flex;flex-direction:column;gap:0}
+.grid>.col:first-child{flex:1;min-height:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--p1);border:1px solid var(--ln);border-left:3px solid var(--gn);border-radius:12px;padding:8px 10px}
+.bar.c{border-left-color:var(--rd);background:var(--cb)}.bar.q{border-left-color:var(--am);background:var(--qb)}.bar.t{border-left-color:var(--vi);background:var(--tb)}
+.bar.new{animation:in .3s ease}
+.bt{flex:1;min-width:0;font-size:0.8125rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar button{font-size:0.75rem}
+.bar .pri{width:100%}
+.side{position:fixed;left:0;right:0;bottom:0;height:82%;z-index:30;border-radius:16px 16px 0 0;padding-bottom:var(--sab);transform:translateY(110%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.side.open{transform:none;visibility:visible;transition:transform .25s ease,visibility 0s}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.scrim.open{display:block}
+.cl{display:block}
+}
+
+header .gear{margin-left:auto;display:grid;place-items:center;padding:6px 8px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab));background:var(--scrim)}
+.modal[hidden]{display:none}
+.card{width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:1.0625rem}
+.card h3{margin:0 0 6px;font-size:.8125rem;font-weight:500;color:var(--mt)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto}
+.seg button[aria-checked="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.prev{margin:8px 0 0;padding:8px 10px;background:var(--p2);border:1px solid var(--ln);border-radius:10px;color:var(--tx2)}
+.foot{display:flex;gap:8px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">S</div><h1>Subtext</h1><span class="beta">Beta</span><span class="tag" data-i="tag"></span><button class="gear" id="gear" data-ia="prefs" data-it="prefs" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<div class="bar" id="bar"><div class="bt" id="bt"></div><button id="bx" hidden data-i="dismiss"></button><button class="pri" id="bo" data-i="openPanel"></button></div>
+<div class="grid">
+<section class="col">
+ <div class="ch"><b data-i="chat"></b><div class="btns"><button class="pri" id="sim"></button><button id="mute"></button></div></div>
+ <div id="log"></div>
+ <div class="comp">
+  <div id="hint" class="hint" hidden></div>
+  <div id="note" class="note" hidden></div>
+  <div class="chips" id="chips"></div>
+  <div class="row"><input id="inp" autocomplete="off" data-ia="msg"><button id="mic" data-ia="mic" data-it="mic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="send" data-i="send"></button></div>
+ </div>
+</section>
+<section class="col side" id="side" data-ia="panel">
+ <div class="ch"><b>Subtext</b><div class="pill" id="st"><span class="dot"></span><span id="stx"></span></div><div class="btns"><button class="ex" id="exb" data-i="exb"></button><button class="ex cl" id="cl" data-i="close"></button></div></div>
+ <div class="ov" id="ov"></div>
+ <textarea id="exp" hidden readonly data-ia="exp"></textarea>
+</section>
+</div>
+<div class="scrim" id="scrim"></div>
+</div>
+<div class="modal" id="prefs" role="dialog" aria-modal="true" aria-labelledby="pt" hidden>
+ <div class="card">
+  <h2 id="pt" data-i="prefs"></h2>
+  <div><h3 data-i="theme"></h3><div class="seg" id="sTheme" role="radiogroup"><button role="radio" data-v="dark" data-i="dark"></button><button role="radio" data-v="light" data-i="light"></button><button role="radio" data-v="system" data-i="system"></button></div></div>
+  <div><h3 data-i="lang"></h3><div class="seg" id="sLang" role="radiogroup"><button role="radio" data-v="pt-BR">Português (Brasil)</button><button role="radio" data-v="en">English</button><button role="radio" data-v="es">Español</button></div></div>
+  <div><h3 data-i="size"></h3><div class="seg" id="sSize" role="radiogroup"><button role="radio" data-v="s" data-i="sS"></button><button role="radio" data-v="m" data-i="sM"></button><button role="radio" data-v="l" data-i="sL"></button><button role="radio" data-v="x" data-i="sX"></button></div><p class="prev" data-i="prev"></p></div>
+  <div class="foot"><button id="pReset" data-i="reset"></button><button class="pri" id="pDone" data-i="done"></button></div>
+ </div>
+</div>
+<script>
+const P=["Pedro","Mariana","Lucas"],COL={Pedro:"var(--s1)",Mariana:"var(--s2)",Lucas:"var(--s3)"};
+const $=s=>document.querySelector(s),cap=t=>t.charAt(0).toUpperCase()+t.slice(1),col=w=>COL[w]||"var(--vi)";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const trunc=(x,n)=>x.length>n?x.slice(0,n-1)+"…":x;
+const fresh=()=>({n:0,msgs:[],tm:[],ask:[],dec:[],open:[],tasks:[],al:[],prop:null});
+let S=fresh(),who="Pedro",muteEnd=0,simT=null,simI=0;
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PKG=NATIVE||!!(window.__TAURI_INTERNALS__||window.__TAURI__);
+if(PKG)addEventListener("contextmenu",e=>e.preventDefault());
+
+/* ---------- regras de análise (100% local) ---------- */
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const stem=t=>(norm(t).match(/[a-z]{4,}/g)||[]).filter(w=>!/^(para|como|mais|pela|pelo|isso|esse|essa|voce|voces|esta|alguem|entao|sobre|quando|onde|ainda|pode|foram|depois|antes)$/.test(w)).map(w=>w.slice(0,5));
+const fmt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+"h"+(M?String(M).padStart(2,"0"):"")};
+const WD={segunda:"segunda",terca:"terça",quarta:"quarta",quinta:"quinta",sexta:"sexta",sabado:"sábado",domingo:"domingo"};
+/* menções comparáveis: horários, datas (relativas, dia da semana, dd/mm, dia N) e valores em reais */
+function mentions(t){
+ const r=[],n=norm(t);
+ for(const m of t.matchAll(/\b(\d{1,2})(?:\s?h(?![a-zà-ú])\s?(\d{2})?|:(\d{2}))/gi)){const h=+m[1]+(+(m[2]||m[3]||0))/60;if(h<24)r.push({c:"h",k:h,lab:fmt(h)})}
+ for(const m of t.matchAll(/(?:^|\s)às\s+(\d{1,2})(?![\d:h])/gi))if(+m[1]<24)r.push({c:"h",k:+m[1],lab:fmt(+m[1])});
+ for(const m of n.matchAll(/\b(depois de amanha|amanha|hoje)\b/g))r.push({c:"d-rel",k:m[1],lab:m[1]==="hoje"?"hoje":m[1]==="amanha"?"amanhã":"depois de amanhã"});
+ for(const m of n.matchAll(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/g))r.push({c:"d-wd",k:m[1],lab:WD[m[1]]});
+ for(const m of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g))r.push({c:"d-dm",k:m[1]+"/"+m[2],lab:m[1]+"/"+m[2]});
+ for(const m of n.matchAll(/\bdia (\d{1,2})\b/g))r.push({c:"d-dia",k:m[1],lab:"dia "+m[1]});
+ for(const m of t.matchAll(/R\$\s?(\d[\d.]*(?:,\d+)?)(\s?mil\b)?|(\d[\d.]*(?:,\d+)?)\s?(reais|mil)\b/gi)){let v=parseFloat((m[1]||m[3]).replace(/\./g,"").replace(",","."));if(m[2]||/mil/i.test(m[4]||""))v*=1e3;if(v)r.push({c:"$",k:v,lab:"R$ "+v.toLocaleString("pt-BR")})}
+ return r;
+}
+const TOP=[["reuniao",/reuni|call|meet|videochamada|apresenta|daily|encontro/],["entrega",/entreg|envi|mand|public|deploy|prazo|pront|subir|lanc/],["almoco",/almoc|jantar|lanche|cafe/],["consulta",/consult|medic|dentista|exame/],["viagem",/\bvoo|viagem|embarque|chegada|partida|buscar|pegar/],["pagamento",/pagament|pagar|valor|orcament|preco|custo|fatura|boleto/]];
+const topic=t=>{const n=norm(t),x=TOP.find(([,r])=>r.test(n));return x?x[0]:null};
+const related=(p,c)=>{const o=p.st.filter(x=>c.st.includes(x)).length;return(p.top&&p.top===c.top&&o>=1)||o>=2};
+const DN={h:"Horário","d-rel":"Data","d-wd":"Data","d-dm":"Data","d-dia":"Data","$":"Valor"};
+const INF={envio:"enviar",mando:"mandar",faço:"fazer",faco:"fazer",ligo:"ligar",reviso:"revisar",resolvo:"resolver",cuido:"cuidar",preparo:"preparar",agendo:"agendar",confirmo:"confirmar",subo:"subir",testo:"testar",escrevo:"escrever",pego:"pegar",assumo:"assumir",organizo:"organizar",compro:"comprar",levo:"levar",trago:"trazer",aviso:"avisar",pago:"pagar",chamo:"chamar",marco:"marcar",peço:"pedir",verifico:"verificar",monto:"montar",fecho:"fechar",cobro:"cobrar",atualizo:"atualizar",respondo:"responder"};
+const READY=/(?:^|\s)(só|so|somente|apenas)\s[^.!?]*?(entreg|pront|termin|finaliz|libero|consigo|fecho)/i,
+SEND=/(envi|mand|agend|marc|apresent|public|subir|deploy|reuni|cliente)/i,
+FIX=/(na verdade|mudei|mudou|muda pra|passa pra|passou pra|remarc|corrig|alter|adiei|adiar|antecip|melhor (às|as|dia|pra)|em vez|ao invés|ao inves|troca)/i,
+PROP=/\b(vamos|que tal|podemos|proponho|sugiro|bora)\b/i,
+AGREE=/^\W*(fechado|combinado|beleza|bora|perfeito|show|pode ser|sim|isso|concordo|topo|ok|tá bom|ta bom|blz)(?![a-zà-ú])/i,
+ANS=/^\W*(sim|não|nao|já|ja|claro|fechado|combinado|beleza|perfeito|show|pode ser|confirmei|ainda n[aã]o)(?![a-zà-ú])/i,
+PROM=/(pode deixar|deixa comigo|deixa que eu|fica comigo|por minha conta|eu cuido|eu assumo|eu pego|eu resolvo|eu faço|eu faco|eu mando|eu envio)/i,
+OPEN=/(a definir|depois (a gente )?(v[eê]|define|resolve)|ainda n[aã]o (sei|definimos|temos|decidimos)|n[aã]o sei (se|qual|quando|como)|pendente|tbd|em aberto)/i,
+DEC=/(ficou (assim|combinado|decidido)|fica combinado|decidimos|est[aá] decidido|aprovado|confirmado)/i,
+T1=/(?:^|\s)(?:eu\s+)?(?:vou|irei|me encarrego d[eo]s?|fico com)\s+(.+?)[.!?]*$/i,
+T2=new RegExp("(?:^|\\s)eu\\s+("+Object.keys(INF).join("|")+")(?![a-zà-ú])\\s*(.*)","i"),
+T3=new RegExp("^\\W*("+P.join("|")+")\\b[,:]?\\s*(?:você\\s+)?(?:pode|consegue|poderia|vai|fica com)\\s+(.+?)[?.!]*$","i"),
+T4=/(?:^|\s)(precisamos|alguém precisa|alguem precisa)\s+(.+?)[.!?]*$/i,
+T5=/(?:^|\s)(?:pode deixar|deixa comigo|deixa que eu|fica comigo|por minha conta)(?![a-zà-ú])[\s,:;-]*(?:que eu\s+)?(.*)$/i;
+const conj=r=>{const[f,...x]=r.split(" "),v=INF[f.toLowerCase()];return v?[v,...x].join(" "):r};
+/* tom seco: frases evasivas ou respostas curtas com ponto final ("Ok.", "Beleza.", "Tá.") */
+const DRYP=/(tanto faz|sei l[aá]|que seja|como quiser|se (você|vc) (acha|diz|quer)|whatever|faz o que quiser|do jeito que quiser|deixa pra l[aá]|esquece|nada não|qualquer um)/i;
+const DRYR=/^\W*(ok|k|tá|ta|blz|certo|hm+|aham|beleza|entendi|show|fine|sim|não|nao|nada|tá bom|ta bom|pode ser|então tá|tudo bem|legal|massa)\s*(\.+|…)\W*$/i;
+const dry=t=>DRYP.test(t)||DRYR.test(t.trim());
+const add=(arr,x)=>{const key=(x.o||"")+x.t.toLowerCase();if(arr.some(y=>(y.o||"")+y.t.toLowerCase()===key))return;x.id=x.id||Math.random().toString(36).slice(2);x.at=Date.now();arr.push(x)};
+function flag(s,key,k,code,p){if(s.al.some(a=>a.key===key))return;s.al.push({key,k,code,p,x:0,held:Date.now()<muteEnd,at:Date.now()})}
+function conflict(s,r,m){flag(s,"c"+r.k+"-"+m.k,"c","conf",{rw:r.w,rk:r.k,mw:m.w,mk:m.k})}
+
+function proc(s,w,t,prev){
+ s.n++;let handled=false,m,k=null;
+ const words=stem(t),top=topic(t),isReady=READY.test(t),isSend=!isReady&&SEND.test(t),fix=FIX.test(t);
+ const q=s.ask.filter(a=>!a.done&&a.w!==w),last=q[q.length-1];
+ const ctx=prev&&prev.w!==w?`pedido de ${prev.w}: “${trunc(prev.t.replace(/[?.!]+$/,""),50)}”`:"";
+ /* perguntas anteriores: respondidas ou ignoradas por 3+ mensagens? */
+ q.forEach(a=>{
+  const hit=(a===last&&(ANS.test(t)||PROM.test(t)))||stem(a.t).filter(x=>words.includes(x)).length>=2;
+  if(hit){a.done=1;s.open=s.open.filter(o=>o.id!==a.id);if(!a.prop&&!PROM.test(t))add(s.dec,{t:trunc(cap(a.t.replace(/\?+$/,""))+" → "+t,100),w:a.w+" & "+w})}
+  else if(++a.skip>=3)flag(s,"i"+a.id,"q","ign",{w:a.w,q:trunc(a.t,70),n:a.skip});
+ });
+ /* horários, datas e valores: conflito com o que foi dito antes */
+ mentions(t).forEach(x=>{
+  const c={...x,w,n:s.n,st:words,top,ready:isReady,send:isSend};
+  if(fix)s.tm=s.tm.filter(p=>!(p.n!==s.n&&p.c===x.c&&related(p,c)));
+  const old=s.tm.filter(p=>p.n!==s.n&&p.c===x.c);
+  if(!fix)old.filter(p=>p.k!==x.k&&related(p,c)&&!(x.c==="h"&&p.ready!==isReady)).forEach(p=>flag(s,"v"+x.c+p.k+"-"+x.k+(top||""),"c","div",{c:x.c,pw:p.w,pk:p.k,w,xk:x.k,top,same:p.w===w}));
+  if(x.c==="h"){if(isReady)old.filter(p=>p.send&&p.k<x.k).forEach(p=>conflict(s,c,p));else if(isSend)old.filter(p=>p.ready&&x.k<p.k).forEach(p=>conflict(s,p,c))}
+  s.tm.push(c);
+ });
+ /* tom seco */
+ if(dry(t))flag(s,"t"+s.n,"t","dry",{w,pw:prev&&prev.w!==w?prev.w:"",q:trunc(t,40),open:s.al.some(a=>a.k==="c"&&!a.x)});
+ /* decisões */
+ if(s.prop&&s.prop.w!==w&&AGREE.test(t)&&!dry(t)){add(s.dec,{t:s.prop.t,w:s.prop.w+" & "+w});s.prop=null;handled=true}
+ if(PROP.test(t))s.prop={w,t:cap(t.replace(/^\W*(pessoal,?\s*)?(vamos|que tal|bora|podemos|proponho|sugiro)\s+/i,"").replace(/[?.!]+$/,""))};
+ if(!handled&&DEC.test(t)&&t.length>18)add(s.dec,{t:cap(t.replace(/[.!]+$/,"")),w});
+ /* tarefas e promessas */
+ if(m=t.match(T3))k={o:P.find(p=>p.toLowerCase()===m[1].toLowerCase()),a:m[2]};
+ else if(m=t.match(T1))k={o:w,a:m[1].split(/,|;| porque | pois | mas | já que /i)[0]};
+ else if(m=t.match(T5)){const r=conj(m[1].replace(/[.!?]+$/,"").trim());k={o:w,a:r||"Atender o "+(ctx||"combinado")}}
+ else if(m=t.match(T2)){const r=m[2].replace(/[.!?]+$/,"").trim(),g=/^(d?isso|d?isto)?$/i.test(r);k={o:w,a:INF[m[1].toLowerCase()]+" "+(g?"isso":r)+(g&&ctx?" ("+ctx+")":"")}}
+ else if(m=t.match(T4))k={o:null,a:m[2]};
+ if(k)add(s.tasks,{o:k.o,t:cap(k.a.trim()),w});
+ /* em aberto */
+ if(OPEN.test(t)&&!t.includes("?"))add(s.open,{w,t:cap(t.replace(/[.!]+$/,"")),k:"p"});
+ if(t.includes("?")&&!k){const a={id:Math.random().toString(36).slice(2),w,t,skip:0,prop:PROP.test(t)};s.ask.push(a);s.open.push({id:a.id,w,t:cap(t),k:"q",at:Date.now()})}
+}
+const last=()=>S.msgs[S.msgs.length-1];
+function preview(w,t){const c=JSON.parse(JSON.stringify(S));proc(c,w,t,last());return c.al.filter(a=>!S.al.some(b=>b.key===a.key))}
+
+/* ---------- dicionário de idiomas ---------- */
+const T={
+"pt-BR":{tag:"copiloto silencioso de conversas",prefs:"Preferências",dismiss:"Dispensar",openPanel:"Ver Painel (Decidido / Em Aberto / Tarefas)",chat:"Conversa ao vivo",sim:"Simular Conversa de Teste",simStop:"Parar simulação",mute:"Silenciar Alertas (5 min)",muteOn:"Silenciado {t}, reativar",stOn:"Ouvindo",stMute:"Silenciado",stHeld:n=>`${n} ${n>1?"alertas retidos":"alerta retido"}`,empty:"Escolha quem fala e escreva, use o microfone ou rode a conversa de teste.",ph:"Escrever como {who}…",mic:"Falar com o microfone",msg:"Mensagem",send:"Enviar",clear:"Limpar",hintPre:"Subtext, antes de enviar: ",and:" e ",panel:"Painel do Subtext",exb:"Exportar Resumo da Call",close:"Fechar",exp:"Resumo para copiar",dec:"Decidido",open:"Em aberto",tasks:"Tarefas",eDec:"Nenhum combinado fechado ainda.",eOpen:"Nenhuma dúvida pendente.",eTasks:"Ninguém assumiu nada ainda.",noOwner:"Sem responsável",ok_q:"pergunta",ok_p:"pendente",sugg:"Sugestão:",ak_c:"Ponto cego: contradição",ak_q:"Ponto cego: pergunta",ak_t:"Ponto cego: tom",barMute:"Alertas silenciados. O painel segue atualizando.",barOk:p=>`Tudo em ordem: ${p.d} ${p.d===1?"decidido":"decididos"}, ${p.o} em aberto, ${p.t} ${p.t===1?"tarefa":"tarefas"}.`,
+a_conf_t:"Os horários não batem",a_conf_d:"{rw} só consegue entregar às {rl}, mas {mw} marcou o envio para {ml}.",a_conf_s:"{ml} conflita com {rw} ({rl})",a_conf_tip:"Alinhar um horário único antes de confirmar com quem depende disso.",
+a_div_h:"Horário divergente",a_div_d:"Data divergente",a_div_v:"Valor divergente",a_div_me:"{w} citou antes {pl} e agora {xl}{tp}, sem avisar que mudou.",a_div_o:"{pw} falou {pl} e {w} falou {xl}{tp}, sem avisar que mudou.",a_div_s:"{xl} diverge de {pl} ({pw})",a_div_tip:"Confirmar qual vale e registrar a mudança.",
+a_ign_t:"Pergunta sem resposta",a_ign_d:"A pergunta de {w} (“{q}”) já passou por {n} mensagens sem resposta.",a_ign_s:"pergunta de {w} ainda sem resposta",a_ign_tip:"Vale retomar antes de seguir adiante.",
+a_dry_t:"Tom seco, risco de mal-entendido",a_dry_d:"A resposta de {w}{to} (“{q}”) pode soar como desinteresse ou concordância forçada.",a_dry_to:" a {pw}",a_dry_open:" Veio logo após uma contradição ainda em aberto.",a_dry_s:"tom seco pode gerar mal-entendido",a_dry_tip:"Vale perguntar: “Ficou claro pra você?”",
+top:{reuniao:" para a reunião",entrega:" para a entrega",almoco:" para o almoço",consulta:" para a consulta",viagem:" para a viagem",pagamento:" para o pagamento"},rel:["hoje","amanhã","depois de amanhã"],wd:["segunda","terça","quarta","quinta","sexta","sábado","domingo"],day:"dia {n}",
+n_listen:"Ouvindo… fale como {who}.",n_listenW:"Ouvindo… fale como {who}. Troque o participante quando mudar de voz.",n_noSR:"Este navegador não tem reconhecimento de voz. Use Chrome, Edge ou Safari recentes, ou digite.",n_noSRp:"Voz indisponível neste app. No Windows, use o ditado do sistema (Win+H).",n_den:"Sem permissão para usar o microfone. Libere o acesso no navegador e tente de novo.",n_denP:"Sem permissão para o microfone. Libere o acesso nas configurações do sistema ou use o ditado do Windows (Win+H).",n_nomic:"Nenhum microfone encontrado.",n_net:"O reconhecimento de voz precisa de internet.",n_netP:"O serviço de voz não respondeu. No Windows, use o ditado do sistema (Win+H).",n_natNo:"O reconhecimento de voz do Android não está disponível neste aparelho.",n_natPerm:"Sem permissão para o microfone. Libere em Configurações, Apps, Subtext, Permissões.",n_natRep:"O reconhecimento de voz falhou várias vezes. Verifique o microfone e tente de novo.",n_cant:"Não foi possível iniciar o microfone.",
+x_title:"Resumo da call (Subtext)",x_part:"Participantes: ",x_ok:"Resumo copiado",x_fail:"Copie o texto abaixo",x_none:"Nada para resumir ainda",x_dec0:"Nada fechado ainda",x_open0:"Nenhuma dúvida pendente",x_task0:"Nenhuma tarefa",x_al0:"Nenhum alerta ativo",x_al:"Alertas",
+theme:"Aparência",dark:"Escuro",light:"Claro",system:"Padrão do dispositivo",lang:"Idioma",size:"Tamanho da fonte",sS:"Pequeno",sM:"Médio",sL:"Grande",sX:"Extra grande",prev:"Prévia: Pedro: Mariana, consegue enviar até as 16h?",reset:"Restaurar padrão",done:"Concluir"},
+en:{tag:"silent conversation copilot",prefs:"Preferences",dismiss:"Dismiss",openPanel:"View Panel (Decided / Open / Tasks)",chat:"Live conversation",sim:"Run Test Conversation",simStop:"Stop simulation",mute:"Mute Alerts (5 min)",muteOn:"Muted {t}, unmute",stOn:"Listening",stMute:"Muted",stHeld:n=>`${n} alert${n>1?"s":""} held`,empty:"Pick who is speaking and type, use the microphone, or run the test conversation.",ph:"Write as {who}…",mic:"Speak with the microphone",msg:"Message",send:"Send",clear:"Clear",hintPre:"Subtext, before sending: ",and:" and ",panel:"Subtext panel",exb:"Export Call Summary",close:"Close",exp:"Summary to copy",dec:"Decided",open:"Open",tasks:"Tasks",eDec:"Nothing agreed yet.",eOpen:"No open questions.",eTasks:"Nobody has taken anything yet.",noOwner:"No owner",ok_q:"question",ok_p:"pending",sugg:"Suggestion:",ak_c:"Blind spot: contradiction",ak_q:"Blind spot: question",ak_t:"Blind spot: tone",barMute:"Alerts muted. The panel keeps updating.",barOk:p=>`All clear: ${p.d} decided, ${p.o} open, ${p.t} ${p.t===1?"task":"tasks"}.`,
+a_conf_t:"The times do not match",a_conf_d:"{rw} can only deliver at {rl}, but {mw} scheduled the send for {ml}.",a_conf_s:"{ml} conflicts with {rw} ({rl})",a_conf_tip:"Agree on a single time before confirming with whoever depends on it.",
+a_div_h:"Time mismatch",a_div_d:"Date mismatch",a_div_v:"Value mismatch",a_div_me:"{w} earlier said {pl} and now {xl}{tp}, without saying it changed.",a_div_o:"{pw} said {pl} and {w} said {xl}{tp}, without saying it changed.",a_div_s:"{xl} differs from {pl} ({pw})",a_div_tip:"Confirm which one holds and record the change.",
+a_ign_t:"Unanswered question",a_ign_d:"{w}’s question (“{q}”) has gone {n} messages without an answer.",a_ign_s:"{w}’s question is still unanswered",a_ign_tip:"Worth coming back to it before moving on.",
+a_dry_t:"Dry tone, risk of misunderstanding",a_dry_d:"{w}’s reply{to} (“{q}”) may read as disinterest or reluctant agreement.",a_dry_to:" to {pw}",a_dry_open:" It came right after a contradiction that is still open.",a_dry_s:"dry tone may cause a misunderstanding",a_dry_tip:"Worth asking: “Is that clear for you?”",
+top:{reuniao:" for the meeting",entrega:" for the delivery",almoco:" for lunch",consulta:" for the appointment",viagem:" for the trip",pagamento:" for the payment"},rel:["today","tomorrow","the day after tomorrow"],wd:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],day:"day {n}",
+n_listen:"Listening… speak as {who}.",n_listenW:"Listening… speak as {who}. Switch the participant when the voice changes.",n_noSR:"This browser has no speech recognition. Use a recent Chrome, Edge or Safari, or type.",n_noSRp:"Voice is unavailable in this app. On Windows, use system dictation (Win+H).",n_den:"No permission to use the microphone. Allow access in the browser and try again.",n_denP:"No microphone permission. Allow access in system settings or use Windows dictation (Win+H).",n_nomic:"No microphone found.",n_net:"Speech recognition needs an internet connection.",n_netP:"The speech service did not respond. On Windows, use system dictation (Win+H).",n_natNo:"Android speech recognition is not available on this device.",n_natPerm:"No microphone permission. Allow it in Settings, Apps, Subtext, Permissions.",n_natRep:"Speech recognition failed several times. Check the microphone and try again.",n_cant:"Could not start the microphone.",
+x_title:"Call summary (Subtext)",x_part:"Participants: ",x_ok:"Summary copied",x_fail:"Copy the text below",x_none:"Nothing to summarize yet",x_dec0:"Nothing agreed yet",x_open0:"No open questions",x_task0:"No tasks",x_al0:"No active alerts",x_al:"Alerts",
+theme:"Appearance",dark:"Dark",light:"Light",system:"Device default",lang:"Language",size:"Font size",sS:"Small",sM:"Medium",sL:"Large",sX:"Extra large",prev:"Preview: Pedro: Mariana, can you send it by 4 PM?",reset:"Restore defaults",done:"Done"},
+es:{tag:"copiloto silencioso de conversaciones",prefs:"Preferencias",dismiss:"Descartar",openPanel:"Ver Panel (Decidido / Abierto / Tareas)",chat:"Conversación en vivo",sim:"Simular Conversación de Prueba",simStop:"Detener simulación",mute:"Silenciar Alertas (5 min)",muteOn:"Silenciado {t}, reactivar",stOn:"Escuchando",stMute:"Silenciado",stHeld:n=>`${n} ${n>1?"alertas retenidas":"alerta retenida"}`,empty:"Elige quién habla y escribe, usa el micrófono o ejecuta la conversación de prueba.",ph:"Escribir como {who}…",mic:"Hablar con el micrófono",msg:"Mensaje",send:"Enviar",clear:"Limpiar",hintPre:"Subtext, antes de enviar: ",and:" y ",panel:"Panel de Subtext",exb:"Exportar Resumen de la Llamada",close:"Cerrar",exp:"Resumen para copiar",dec:"Decidido",open:"Abierto",tasks:"Tareas",eDec:"Aún no hay acuerdos cerrados.",eOpen:"Ninguna duda pendiente.",eTasks:"Nadie ha asumido nada aún.",noOwner:"Sin responsable",ok_q:"pregunta",ok_p:"pendiente",sugg:"Sugerencia:",ak_c:"Punto ciego: contradicción",ak_q:"Punto ciego: pregunta",ak_t:"Punto ciego: tono",barMute:"Alertas silenciadas. El panel sigue actualizándose.",barOk:p=>`Todo en orden: ${p.d} ${p.d===1?"decidido":"decididos"}, ${p.o} abiertos, ${p.t} ${p.t===1?"tarea":"tareas"}.`,
+a_conf_t:"Los horarios no coinciden",a_conf_d:"{rw} solo puede entregar a las {rl}, pero {mw} programó el envío para las {ml}.",a_conf_s:"{ml} choca con {rw} ({rl})",a_conf_tip:"Acordar un único horario antes de confirmar con quien depende de ello.",
+a_div_h:"Horario discrepante",a_div_d:"Fecha discrepante",a_div_v:"Valor discrepante",a_div_me:"{w} dijo antes {pl} y ahora {xl}{tp}, sin avisar del cambio.",a_div_o:"{pw} dijo {pl} y {w} dijo {xl}{tp}, sin avisar del cambio.",a_div_s:"{xl} difiere de {pl} ({pw})",a_div_tip:"Confirmar cuál vale y registrar el cambio.",
+a_ign_t:"Pregunta sin respuesta",a_ign_d:"La pregunta de {w} (“{q}”) lleva {n} mensajes sin respuesta.",a_ign_s:"la pregunta de {w} sigue sin respuesta",a_ign_tip:"Conviene retomarla antes de seguir.",
+a_dry_t:"Tono seco, riesgo de malentendido",a_dry_d:"La respuesta de {w}{to} (“{q}”) puede sonar a desinterés o a acuerdo forzado.",a_dry_to:" a {pw}",a_dry_open:" Llegó justo después de una contradicción aún abierta.",a_dry_s:"el tono seco puede causar un malentendido",a_dry_tip:"Conviene preguntar: “¿Te quedó claro?”",
+top:{reuniao:" para la reunión",entrega:" para la entrega",almoco:" para el almuerzo",consulta:" para la cita",viagem:" para el viaje",pagamento:" para el pago"},rel:["hoy","mañana","pasado mañana"],wd:["lunes","martes","miércoles","jueves","viernes","sábado","domingo"],day:"día {n}",
+n_listen:"Escuchando… habla como {who}.",n_listenW:"Escuchando… habla como {who}. Cambia de participante cuando cambie la voz.",n_noSR:"Este navegador no tiene reconocimiento de voz. Usa un Chrome, Edge o Safari reciente, o escribe.",n_noSRp:"Voz no disponible en esta app. En Windows, usa el dictado del sistema (Win+H).",n_den:"Sin permiso para usar el micrófono. Permite el acceso en el navegador e inténtalo de nuevo.",n_denP:"Sin permiso para el micrófono. Permite el acceso en los ajustes del sistema o usa el dictado de Windows (Win+H).",n_nomic:"No se encontró ningún micrófono.",n_net:"El reconocimiento de voz necesita conexión a internet.",n_netP:"El servicio de voz no respondió. En Windows, usa el dictado del sistema (Win+H).",n_natNo:"El reconocimiento de voz de Android no está disponible en este dispositivo.",n_natPerm:"Sin permiso para el micrófono. Actívalo en Ajustes, Apps, Subtext, Permisos.",n_natRep:"El reconocimiento de voz falló varias veces. Revisa el micrófono e inténtalo de nuevo.",n_cant:"No se pudo iniciar el micrófono.",
+x_title:"Resumen de la llamada (Subtext)",x_part:"Participantes: ",x_ok:"Resumen copiado",x_fail:"Copia el texto de abajo",x_none:"Aún no hay nada que resumir",x_dec0:"Nada cerrado aún",x_open0:"Ninguna duda pendiente",x_task0:"Ninguna tarea",x_al0:"Ninguna alerta activa",x_al:"Alertas",
+theme:"Apariencia",dark:"Oscuro",light:"Claro",system:"Predeterminado del dispositivo",lang:"Idioma",size:"Tamaño de fuente",sS:"Pequeño",sM:"Mediano",sL:"Grande",sX:"Extra grande",prev:"Vista previa: Pedro: Mariana, ¿puedes enviarlo antes de las 16 h?",reset:"Restablecer",done:"Listo"}};
+
+/* ---------- preferências: tema, idioma, tamanho da fonte ---------- */
+const KEY="subtext.prefs",DEF={theme:"dark",lang:"pt-BR",size:"m"},FS={s:.875,m:1,l:1.125,x:1.25},RL={"pt-BR":"pt-BR",en:"en-US",es:"es-ES"};
+let pref={...DEF},LANG="pt-BR",paused=false,lastFocus=null,noteK="",noteP=null;
+try{pref={...DEF,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+if(!T[pref.lang])pref.lang="pt-BR";
+LANG=pref.lang;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pref))}catch(e){}};
+const tr=(k,p)=>{const v=T[LANG][k]!=null?T[LANG][k]:T["pt-BR"][k];return typeof v==="function"?v(p||{}):typeof v==="string"?v.replace(/\{(\w+)\}/g,(_,x)=>p&&p[x]!=null?p[x]:""):v};
+const mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):{matches:false};
+function applyTheme(){const e=pref.theme==="system"?(mq.matches?"light":"dark"):pref.theme,d=document.documentElement;d.dataset.theme=e;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=e==="light"?"#f4f5fa":"#0a0b0f"}
+if(mq.addEventListener)mq.addEventListener("change",()=>{if(pref.theme==="system")applyTheme()});
+const applySize=()=>document.documentElement.style.setProperty("--fs",FS[pref.size]||1);
+function applyLang(){
+ LANG=pref.lang;document.documentElement.lang=LANG;
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));
+ document.querySelectorAll("[data-ia]").forEach(e=>e.setAttribute("aria-label",tr(e.dataset.ia)));
+ document.querySelectorAll("[data-it]").forEach(e=>e.title=tr(e.dataset.it));
+ renderChips();renderLog();renderPanel();renderNote();hint();tick();$("#sim").textContent=tr(simT?"simStop":"sim");syncPrefs();
+}
+function syncPrefs(){[["sTheme","theme"],["sLang","lang"],["sSize","size"]].forEach(([id,k])=>document.querySelectorAll("#"+id+" button").forEach(b=>b.setAttribute("aria-checked",b.dataset.v===pref[k])))}
+function setPref(k,v){pref[k]=v;save();if(k==="theme")applyTheme();if(k==="size")applySize();if(k==="lang")applyLang();syncPrefs()}
+["sTheme","sLang","sSize"].forEach(id=>$("#"+id).onclick=e=>{const b=e.target.closest("button");if(b)setPref({sTheme:"theme",sLang:"lang",sSize:"size"}[id],b.dataset.v)});
+function openPrefs(o){$("#prefs").hidden=!o;paused=o;if(o){lastFocus=document.activeElement;syncPrefs();$("#pDone").focus()}else if(lastFocus){lastFocus.focus();lastFocus=null}}
+$("#gear").onclick=()=>openPrefs(true);$("#pDone").onclick=()=>openPrefs(false);
+$("#prefs").onclick=e=>{if(e.target.id==="prefs")openPrefs(false)};
+$("#pReset").onclick=()=>{pref={...DEF};save();applyTheme();applySize();applyLang()};
+
+/* rótulos localizados de horários, datas e valores */
+const WK=["segunda","terca","quarta","quinta","sexta","sabado","domingo"],REL={hoje:0,amanha:1,"depois de amanha":2};
+function lab(c,k){
+ if(c==="h"){const H=Math.floor(k),M=Math.round((k-H)*60),mm=String(M).padStart(2,"0");return LANG==="en"?(H%12||12)+(M?":"+mm:"")+(H<12?" AM":" PM"):LANG==="es"?H+":"+mm:H+"h"+(M?mm:"")}
+ if(c==="$")return "R$ "+k.toLocaleString(RL[LANG]);
+ if(c==="d-rel")return tr("rel")[REL[k]];
+ if(c==="d-wd")return tr("wd")[WK.indexOf(k)];
+ if(c==="d-dia")return tr("day",{n:k});
+ return k;
+}
+function alText(a){
+ const p=a.p,c=a.code;let q={...p},ti="a_"+c+"_t",de="a_"+c+"_d";
+ if(c==="conf")q={rw:p.rw,rl:lab("h",p.rk),mw:p.mw,ml:lab("h",p.mk)};
+ if(c==="div"){q={pw:p.pw,pl:lab(p.c,p.pk),w:p.w,xl:lab(p.c,p.xk),tp:p.top?tr("top")[p.top]:""};ti="a_div_"+(p.c==="h"?"h":p.c==="$"?"v":"d");de=p.same?"a_div_me":"a_div_o"}
+ if(c==="dry")q.to=p.pw?tr("a_dry_to",{pw:p.pw}):"";
+ return{ti:tr(ti),de:tr(de,q)+(c==="dry"&&p.open?tr("a_dry_open"):""),sh:tr("a_"+c+"_s",q),tip:tr("a_"+c+"_tip")};
+}
+
+/* ---------- interface ---------- */
+const hm=d=>new Date(d).toLocaleTimeString(RL[LANG],{hour:"2-digit",minute:"2-digit"});
+function renderLog(){
+ const L=$("#log");
+ L.innerHTML=S.msgs.length?S.msgs.map(m=>`<div class="m"><div class="av" style="background:${col(m.w)}">${m.w[0]}</div><div><span class="n" style="color:${col(m.w)}">${esc(m.w)}</span><span class="t">${hm(m.at)}</span><p>${esc(m.t)}</p></div></div>`).join(""):`<div class="sys">${tr("empty")}</div>`;
+ L.scrollTop=L.scrollHeight;
+}
+function renderBar(vis){
+ const b=$("#bar"),a=vis[0],z=a&&alText(a);
+ b.className="bar"+(a?" "+a.k+(Date.now()-a.at<1600?" new":""):"");
+ $("#bt").innerHTML=a?`<b>${esc(z.ti)}.</b> ${esc(z.de)}`:esc(muteEnd>Date.now()?tr("barMute"):tr("barOk",{d:S.dec.length,o:S.open.length,t:S.tasks.length}));
+ $("#bx").hidden=!a;$("#bx").dataset.x=a?a.key:"";
+}
+function renderPanel(){
+ const now=Date.now(),nw=x=>now-x.at<1600?" new":"";
+ const vis=S.al.filter(a=>!a.x&&!a.held).reverse();
+ const blk=(ti,c,arr,fn,em)=>`<div class="blk"><h2><i style="background:${c}"></i>${tr(ti)}<em>${arr.length}</em></h2>${arr.length?arr.map(fn).join(""):`<div class="emp">${tr(em)}</div>`}</div>`;
+ $("#ov").innerHTML=
+  vis.map(a=>{const z=alText(a);return `<div class="al ${a.k}${nw(a)}"><span class="k">${tr("ak_"+a.k)}</span><h3>${esc(z.ti)}</h3><p>${esc(z.de)}</p><small>${tr("sugg")} ${esc(z.tip)}</small><button data-x="${a.key}">${tr("dismiss")}</button></div>`}).join("")+
+  blk("dec","var(--gn)",S.dec,x=>`<div class="it${nw(x)}"><span>${esc(x.t)}</span><span class="by">${esc(x.w)}</span></div>`,"eDec")+
+  blk("open","var(--am)",S.open,x=>`<div class="it${nw(x)}"><b style="color:${col(x.w)}">${esc(x.w)}</b><span>${esc(x.t)}</span><span class="by">${tr("ok_"+x.k)}</span></div>`,"eOpen")+
+  blk("tasks","var(--bl)",S.tasks,x=>`<div class="it${nw(x)}"><b style="color:${x.o?col(x.o):"var(--am)"}">${x.o?esc(x.o):tr("noOwner")}</b><span>${esc(x.t)}</span></div>`,"eTasks");
+ renderBar(vis);
+}
+function renderChips(){
+ $("#chips").innerHTML=P.map(w=>`<button class="chip${w===who?" sel":""}" data-w="${w}"><i style="background:${col(w)}"></i>${w}</button>`).join("")+`<button class="clr" id="clr">${tr("clear")}</button>`;
+ $("#inp").placeholder=tr("ph",{who});
+}
+function post(w,x){const prev=last();S.msgs.push({w,t:x,at:Date.now()});proc(S,w,x,prev);renderLog();renderPanel()}
+function hint(){const v=$("#inp").value.trim(),h=$("#hint"),a=v?preview(who,v):[];h.hidden=!a.length;if(a.length)h.textContent=tr("hintPre")+a.map(x=>alText(x).sh).join(tr("and"))}
+function send(){const v=$("#inp").value.trim();if(!v)return;$("#inp").value="";hint();post(who,v)}
+function reset(){S=fresh();renderLog();renderPanel();hint()}
+function dismiss(k){const a=S.al.find(a=>a.key===k);if(a){a.x=1;renderPanel()}}
+function note(k,p){noteK=k||"";noteP=p||null;renderNote()}
+function renderNote(){const n=$("#note");n.textContent=noteK?tr(noteK,noteP):"";n.hidden=!noteK}
+
+$("#send").onclick=send;
+$("#inp").oninput=hint;
+$("#inp").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="clr"){stopSim();reset();return}who=b.dataset.w;renderChips();hint()};
+$("#ov").onclick=e=>{if(e.target.dataset.x)dismiss(e.target.dataset.x)};
+$("#bx").onclick=e=>dismiss(e.currentTarget.dataset.x);
+
+/* gaveta do painel (celular) */
+function sheet(o){$("#side").classList.toggle("open",o);$("#scrim").classList.toggle("open",o);document.body.style.overflow=o?"hidden":""}
+$("#bo").onclick=()=>sheet(true);
+$("#cl").onclick=$("#scrim").onclick=()=>sheet(false);
+addEventListener("keydown",e=>{
+ if(e.key==="Escape"){if(!$("#prefs").hidden)openPrefs(false);sheet(false)}
+ if(e.key==="Tab"&&!$("#prefs").hidden){const f=[...$("#prefs").querySelectorAll("button")],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+});
+addEventListener("resize",()=>{if(innerWidth>860)sheet(false)});
+
+/* microfone: plugin nativo no Android; Web Speech API (pt-BR) no navegador e no Windows */
+const NS=NATIVE?window.Capacitor.Plugins?.SpeechRecognition:null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,QW=/^(quem|qual|quais|quando|onde|quanto|quantos|quantas|por que|porque|alguém|alguem|será que|dá pra|da pra|tem como|você consegue|vocês conseguem)(?![a-zà-ú])/i;
+let rec=null,want=false,err=false,cur="",tries=0;
+function micOn(o){$("#mic").classList.toggle("rec",!!o);$("#mic").setAttribute("aria-pressed",!!o)}
+function say(t){t=cap(String(t).trim());if(!t)return;if(QW.test(t)&&!/[?.!]$/.test(t))t+="?";post(who,t)}
+
+/* Android (Capacitor): reconhecedor nativo, reiniciado a cada pausa para ouvir de forma contínua */
+async function startNative(){
+ try{await NS.start({language:RL[LANG],partialResults:true,popup:false,muteRecognizerBeep:true});micOn(1);note("n_listen",{who})}
+ catch(e){tries++;if(want&&tries<3)setTimeout(startNative,500);else{want=false;micOn(0);note("n_cant")}}
+}
+async function micNative(){
+ if(want){want=false;try{await NS.stop()}catch(e){}return}
+ try{
+  if(!(await NS.available()).available){note("n_natNo");return}
+  let p=await NS.checkPermissions();
+  if(p.speechRecognition!=="granted")p=await NS.requestPermissions();
+  if(p.speechRecognition!=="granted"){note("n_natPerm");return}
+  await NS.removeAllListeners();
+  await NS.addListener("partialResults",e=>{const t=(e.matches&&e.matches[0])||e.accumulatedText||"";if(t){cur=t;tries=0;$("#inp").value=t;hint()}});
+  await NS.addListener("error",e=>{if(!/(^|\D)[67]$|no.?match|timeout/i.test(e.code||""))tries++});
+  await NS.addListener("listeningState",e=>{
+   if((e.state||e.status)!=="stopped")return;
+   const t=cur;cur="";$("#inp").value="";hint();if(t)say(t);
+   if(want&&tries<3)setTimeout(startNative,350);
+   else{const bad=want;want=false;micOn(0);note(bad?"n_natRep":"")}
+  });
+  want=true;tries=0;cur="";startNative();
+ }catch(e){want=false;micOn(0);note("n_cant")}
+}
+
+/* navegador e Windows (WebView2): Web Speech API */
+function micWeb(){
+ if(!SR){note(PKG?"n_noSRp":"n_noSR");return}
+ if(want){want=false;rec.stop();return}
+ rec=new SR();rec.lang=RL[LANG];rec.continuous=true;rec.interimResults=true;err=false;
+ rec.onstart=()=>{micOn(1);note("n_listenW",{who})};
+ rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)say(r[0].transcript);else it+=r[0].transcript}$("#inp").value=it;hint()};
+ rec.onerror=e=>{const f=e.error;
+  if(f==="not-allowed"||f==="service-not-allowed"){err=true;want=false;note(PKG?"n_denP":"n_den")}
+  else if(f==="audio-capture"){err=true;want=false;note("n_nomic")}
+  else if(f==="network"){err=true;want=false;note(PKG?"n_netP":"n_net")}};
+ rec.onend=()=>{if(want){try{rec.start();return}catch(e){}}want=false;micOn(0);$("#inp").value="";hint();if(!err)note("")};
+ want=true;rec.start();
+}
+$("#mic").onclick=()=>NS?micNative():micWeb();
+if(!SR&&!NS)$("#mic").classList.add("off");
+
+/* exportar resumo para WhatsApp */
+function summary(){
+ const L=["*"+tr("x_title")+"*",new Date().toLocaleString(RL[LANG],{dateStyle:"short",timeStyle:"short"})],ps=[...new Set(S.msgs.map(m=>m.w))];
+ if(ps.length)L.push(tr("x_part")+ps.join(", "));
+ const sec=(h,a,f,e)=>L.push("","*"+h+"*",...(a.length?a.map(f):["- "+e]));
+ sec(tr("dec"),S.dec,x=>"- "+x.t,tr("x_dec0"));
+ sec(tr("open"),S.open,x=>"- "+x.w+": "+x.t,tr("x_open0"));
+ sec(tr("tasks"),S.tasks,x=>"- "+(x.o||tr("noOwner"))+": "+x.t,tr("x_task0"));
+ sec(tr("x_al"),S.al.filter(a=>!a.x),a=>{const z=alText(a);return "- "+z.ti+": "+z.de},tr("x_al0"));
+ return L.join("\n");
+}
+async function exportSum(){
+ const b=$("#exb"),flash=k=>{b.textContent=tr(k);setTimeout(()=>b.textContent=tr("exb"),2500)};
+ if(!S.msgs.length){flash("x_none");return}
+ const txt=summary();let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}
+ const x=$("#exp");x.hidden=ok;x.value=ok?"":txt;if(!ok)x.select();
+ flash(ok?"x_ok":"x_fail");
+}
+$("#exb").onclick=exportSum;
+
+/* silenciar */
+function unmute(){muteEnd=0;S.al.forEach(a=>a.held=false);renderPanel()}
+function tick(){
+ if(muteEnd&&muteEnd-Date.now()<=0)unmute();
+ const left=muteEnd-Date.now(),b=$("#mute"),p=$("#st");
+ if(left>0){const n=S.al.filter(a=>a.held&&!a.x).length,s=Math.ceil(left/1000);
+  b.classList.add("on");b.textContent=tr("muteOn",{t:Math.floor(s/60)+":"+String(s%60).padStart(2,"0")});p.classList.add("mute");
+  $("#stx").textContent=tr("stMute")+(n?", "+tr("stHeld",n):"")}
+ else{b.classList.remove("on");b.textContent=tr("mute");p.classList.remove("mute");$("#stx").textContent=tr("stOn")}
+}
+$("#mute").onclick=()=>{if(muteEnd>Date.now())unmute();else muteEnd=Date.now()+3e5;tick();renderPanel()};
+setInterval(tick,500);
+
+/* conversa de teste: uma mensagem a cada 2 s (pausa enquanto o menu de preferências está aberto) */
+const SCRIPT=[
+["Lucas","Pessoal, preciso alinhar a entrega do relatório pro cliente de amanhã."],
+["Pedro","Eu só consigo entregar a versão final às 18h, preciso fechar os gráficos antes."],
+["Mariana","Vamos usar o template azul novo no relatório?"],
+["Lucas","Fechado, pode ser o azul."],
+["Lucas","Alguém confirmou o orçamento com o cliente?"],
+["Mariana","Vou agendar o envio pro cliente às 16h, ele quer ver antes do almoço de sexta."],
+["Pedro","Ok."],
+["Lucas","Eu reviso os gráficos do Pedro até as 15h."],
+["Pedro","Depois a gente vê o prazo de revisão, ainda não sei."],
+["Mariana","Pedro, pode me mandar o rascunho até hoje?"]];
+function stopSim(){clearInterval(simT);simT=null;$("#sim").textContent=tr("sim")}
+$("#sim").onclick=()=>{
+ if(simT){stopSim();return}
+ reset();simI=0;$("#sim").textContent=tr("simStop");
+ const step=()=>{if(paused)return;const[w,x]=SCRIPT[simI++];post(w,x);if(simI>=SCRIPT.length)stopSim()};
+ step();simT=setInterval(step,2000);
+};
+applyTheme();applySize();applyLang();
+</script>
+</body>
+</html>
